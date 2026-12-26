@@ -165,14 +165,15 @@ export async function getSwapRoute({
     );
   }
 
+  const route = serializedResponse as SwapRouterResponse;
+  const quotedAmount =
+    swapType === SwapType.FixedInput ? route.input_amount : route.output_amount;
+
   if (
-    Number((serializedResponse as SwapRouterResponse).input_asset.id) !== assetInID ||
-    Number((serializedResponse as SwapRouterResponse).output_asset.id) !== assetOutID ||
-    (serializedResponse as SwapRouterResponse).swap_type === SwapType.FixedInput
-      ? BigInt(amount) !==
-        BigInt((serializedResponse as SwapRouterResponse).input_amount ?? 0)
-      : BigInt(amount) !==
-        BigInt((serializedResponse as SwapRouterResponse).output_amount ?? 0)
+    Number(route.input_asset.id) !== assetInID ||
+    Number(route.output_asset.id) !== assetOutID ||
+    route.swap_type !== swapType ||
+    BigInt(amount) !== BigInt(quotedAmount ?? 0)
   ) {
     throw new SwapQuoteError(
       SwapQuoteErrorType.UnknownError,
